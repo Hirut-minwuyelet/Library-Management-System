@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login/Register - Library Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-book"></i>
+                <span>Library Manager</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="login.html" class="active"><i class="fas fa-sign-in-alt"></i> Login/Register</a></li>
+                <li><a href="booklist.html"><i class="fas fa-book-open"></i> Books</a></li>
+                <li><a href="issue.html"><i class="fas fa-hand-holding"></i> Issue Book</a></li>
+                <li><a href="return.html"><i class="fas fa-undo-alt"></i> Return Book</a></li>
+                <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+            </ul>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="form-container">
+            <div class="form-tabs">
+                <button id="loginTab" class="tab-btn active">Login</button>
+                <button id="registerTab" class="tab-btn">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form">
+                <h2>Login to Your Account</h2>
+
+                <div id="loginAlert" class="alert alert-error"></div>
+
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" class="form-control" placeholder="Enter your email">
+                    <div class="error-message" id="loginEmailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password">
+                    <div class="error-message" id="loginPasswordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="rememberMe"> Remember me
+                    </label>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    <button type="button" id="resetPassword" class="btn btn-secondary">
+                        <i class="fas fa-key"></i> Forgot Password?
+                    </button>
+                </div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form" style="display: none;">
+                <h2>Create New Account</h2>
+
+                <div id="registerAlert" class="alert alert-error"></div>
+
+                <div class="form-group">
+                    <label for="registerName">Full Name</label>
+                    <input type="text" id="registerName" class="form-control" placeholder="Enter your full name">
+                    <div class="error-message" id="registerNameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerEmail">Email Address</label>
+                    <input type="email" id="registerEmail" class="form-control" placeholder="Enter your email">
+                    <div class="error-message" id="registerEmailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" class="form-control" placeholder="Create a password">
+                    <div class="error-message" id="registerPasswordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirm Password</label>
+                    <input type="password" id="registerConfirmPassword" class="form-control"
+                        placeholder="Confirm your password">
+                    <div class="error-message" id="registerConfirmPasswordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="acceptTerms"> I agree to the <a href="#"
+                            style="color: #3498db;">Terms and Conditions</a>
+                    </label>
+                    <div class="error-message" id="termsError"></div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Register
+                    </button>
+                </div>
+            </form>
+
+            <!-- Demo Credentials -->
+            <div class="demo-credentials">
+                <h3>Demo Credentials</h3>
+                <p>For testing purposes, you can use:</p>
+                <p><strong>Email:</strong> admin@library.com</p>
+                <p><strong>Password:</strong> admin123</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Library Management System</h3>
+                <p>A simple yet powerful tool to manage your library operations.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Pages</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="booklist.html">Book List</a></li>
+                    <li><a href="issue.html">Issue Book</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p><i class="fas fa-envelope"></i> support@librarymanager.com</p>
+                <p><i class="fas fa-phone"></i> +1 (123) 456-7890</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 Library Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Login/Register Form Functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize users in localStorage if not exists
+            if (!localStorage.getItem('users')) {
+                const defaultUsers = [
+                    { id: 1, name: "Admin User", email: "admin@library.com", password: "admin123" }
+                ];
+                localStorage.setItem('users', JSON.stringify(defaultUsers));
+                localStorage.setItem('currentUser', JSON.stringify(defaultUsers[0]));
+            }
+
+            // Tab switching
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+
+            loginTab.addEventListener('click', function () {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                clearFormErrors('login');
+            });
+
+            registerTab.addEventListener('click', function () {
+                registerTab.classList.add('active');
+                loginTab.classList.remove('active');
+                registerForm.style.display = 'block';
+                loginForm.style.display = 'none';
+                clearFormErrors('register');
+            });
+
+            // Form validation for login
+            loginForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (validateLoginForm()) {
+                    performLogin();
+                }
+            });
+
+            // Form validation for register
+            registerForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (validateRegisterForm()) {
+                    performRegistration();
+                }
+            });
+
+            // Forgot password button
+            document.getElementById('resetPassword').addEventListener('click', function () {
+                const email = document.getElementById('loginEmail').value;
+                if (!email) {
+                    showAlert('loginAlert', 'Please enter your email address to reset password.', 'error');
+                } else {
+                    showAlert('loginAlert', 'Password reset link has been sent to your email.', 'success');
+                }
+            });
+
+            // Mobile menu toggle
+            const menuToggle = document.querySelector('.menu-toggle');
+            const navLinks = document.querySelector('.nav-links');
+
+            menuToggle.addEventListener('click', function () {
+                navLinks.classList.toggle('active');
+            });
+        });
+
+        function validateLoginForm() {
+            let isValid = true;
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            // Clear previous errors
+            clearFormErrors('login');
+
+            // Validate email
+            if (!email) {
+                showError('loginEmailError', 'Email is required');
+                isValid = false;
+            } else if (!isValidEmail(email)) {
+                showError('loginEmailError', 'Please enter a valid email address');
+                isValid = false;
+            }
+
+            // Validate password
+            if (!password) {
+                showError('loginPasswordError', 'Password is required');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function validateRegisterForm() {
+            let isValid = true;
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const acceptTerms = document.getElementById('acceptTerms').checked;
+
+            // Clear previous errors
+            clearFormErrors('register');
+
+            // Validate name
+            if (!name) {
+                showError('registerNameError', 'Full name is required');
+                isValid = false;
+            } else if (name.length < 2) {
+                showError('registerNameError', 'Name must be at least 2 characters long');
+                isValid = false;
+            }
+
+            // Validate email
+            if (!email) {
+                showError('registerEmailError', 'Email is required');
+                isValid = false;
+            } else if (!isValidEmail(email)) {
+                showError('registerEmailError', 'Please enter a valid email address');
+                isValid = false;
+            }
+
+            // Validate password
+            if (!password) {
+                showError('registerPasswordError', 'Password is required');
+                isValid = false;
+            } else if (password.length < 6) {
+                showError('registerPasswordError', 'Password must be at least 6 characters long');
+                isValid = false;
+            }
+
+            // Validate confirm password
+            if (!confirmPassword) {
+                showError('registerConfirmPasswordError', 'Please confirm your password');
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                showError('registerConfirmPasswordError', 'Passwords do not match');
+                isValid = false;
+            }
+
+            // Validate terms
+            if (!acceptTerms) {
+                showError('termsError', 'You must accept the terms and conditions');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function performLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+            // Find user by email and password
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                // Store current user in localStorage
+                localStorage.setItem('currentUser', JSON.stringify(user));
+
+                // Show success message
+                showAlert('loginAlert', 'Login successful! Redirecting to homepage...', 'success');
+
+                // Redirect to homepage after 1 second
+                setTimeout(function () {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } else {
+                showAlert('loginAlert', 'Invalid email or password. Please try again.', 'error');
+            }
+        }
+
+        function performRegistration() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+
+            // Get existing users
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+            // Check if email already exists
+            if (users.some(user => user.email === email)) {
+                showAlert('registerAlert', 'This email is already registered. Please use a different email.', 'error');
+                return;
+            }
+
+            // Create new user
+            const newUser = {
+                id: users.length + 1,
+                name: name,
+                email: email,
+                password: password
+            };
+
+            // Add to users array
+            users.push(newUser);
+
+            // Save to localStorage
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+
+            // Show success message
+            showAlert('registerAlert', 'Registration successful! You are now logged in.', 'success');
+
+            // Switch to login tab after 2 seconds
+            setTimeout(function () {
+                document.getElementById('loginTab').click();
+                document.getElementById('loginEmail').value = email;
+                document.getElementById('loginPassword').value = password;
+            }, 2000);
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+
+        function showAlert(elementId, message, type) {
+            const alertElement = document.getElementById(elementId);
+            alertElement.textContent = message;
+            alertElement.className = `alert alert-${type}`;
+            alertElement.style.display = 'block';
+
+            // Hide alert after 5 seconds
+            setTimeout(function () {
+                alertElement.style.display = 'none';
+            }, 5000);
+        }
+
+        function clearFormErrors(formType) {
+            if (formType === 'login') {
+                document.getElementById('loginEmailError').style.display = 'none';
+                document.getElementById('loginPasswordError').style.display = 'none';
+                document.getElementById('loginAlert').style.display = 'none';
+            } else if (formType === 'register') {
+                document.getElementById('registerNameError').style.display = 'none';
+                document.getElementById('registerEmailError').style.display = 'none';
+                document.getElementById('registerPasswordError').style.display = 'none';
+                document.getElementById('registerConfirmPasswordError').style.display = 'none';
+                document.getElementById('termsError').style.display = 'none';
+                document.getElementById('registerAlert').style.display = 'none';
+            }
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+    </script>
+</body>
+
+</html>

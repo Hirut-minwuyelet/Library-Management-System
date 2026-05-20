@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Return Book - Library Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-book"></i>
+                <span>Library Manager</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="login.html"><i class="fas fa-sign-in-alt"></i> Login/Register</a></li>
+                <li><a href="booklist.html"><i class="fas fa-book-open"></i> Books</a></li>
+                <li><a href="issue.html"><i class="fas fa-hand-holding"></i> Issue Book</a></li>
+                <li><a href="return.html" class="active"><i class="fas fa-undo-alt"></i> Return Book</a></li>
+                <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+            </ul>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="form-container">
+            <h2>Return Issued Book</h2>
+
+            <div id="returnAlert" class="alert" style="display: none;"></div>
+
+            <form id="returnBookForm">
+                <div class="form-group">
+                    <label for="studentIdReturn">Student ID</label>
+                    <input type="text" id="studentIdReturn" class="form-control" placeholder="Enter student ID">
+                    <div class="error-message" id="studentIdReturnError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="bookSelectReturn">Select Book to Return</label>
+                    <select id="bookSelectReturn" class="form-control">
+                        <option value="">Select a book to return</option>
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                    <div class="error-message" id="bookSelectReturnError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="returnDate">Return Date</label>
+                    <input type="date" id="returnDate" class="form-control">
+                    <div class="error-message" id="returnDateError"></div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-undo-alt"></i> Return Book
+                    </button>
+                    <button type="button" id="findBooksBtn" class="btn btn-secondary">
+                        <i class="fas fa-search"></i> Find Student's Books
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Issued Books Table -->
+        <div class="table-container">
+            <h2>All Issued Books</h2>
+            <p id="issuedCount">Total Issued: 0 | Pending Returns: 0</p>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Student ID</th>
+                        <th>Book Title</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="allIssuedBooksTable">
+                    <!-- All issued books will be dynamically added here -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Library Management System</h3>
+                <p>A simple yet powerful tool to manage your library operations.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Pages</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="booklist.html">Book List</a></li>
+                    <li><a href="issue.html">Issue Book</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p><i class="fas fa-envelope"></i> support@librarymanager.com</p>
+                <p><i class="fas fa-phone"></i> +1 (123) 456-7890</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 Library Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Return Book Functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            // Set default return date to today
+            const today = new Date();
+            document.getElementById('returnDate').valueAsDate = today;
+
+            // Load all issued books
+            loadAllIssuedBooks();
+
+            // Form submission for returning book
+            document.getElementById('returnBookForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (validateReturnForm()) {
+                    returnBook();
+                }
+            });
+
+            // Find student's books button
+            document.getElementById('findBooksBtn').addEventListener('click', function () {
+                findStudentBooks();
+            });
+
+            // Mobile menu toggle
+            const menuToggle = document.querySelector('.menu-toggle');
+            const navLinks = document.querySelector('.nav-links');
+
+            menuToggle.addEventListener('click', function () {
+                navLinks.classList.toggle('active');
+            });
+
+            // Check if bookId is passed in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const bookId = urlParams.get('bookId');
+            if (bookId) {
+                // Try to populate the book select
+                setTimeout(() => {
+                    findBookById(bookId);
+                }, 100);
+            }
+        });
+
+        function loadAllIssuedBooks() {
+            const issuedBooks = JSON.parse(localStorage.getItem('issuedBooks') || '[]');
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const allIssuedBooksTable = document.getElementById('allIssuedBooksTable');
+            const issuedCountElement = document.getElementById('issuedCount');
+
+            // Filter to show pending returns
+            const pendingReturns = issuedBooks.filter(issue => !issue.returnDate);
+
+            // Update issued count
+            issuedCountElement.textContent = `Total Issued: ${issuedBooks.length} | Pending Returns: ${pendingReturns.length}`;
+
+            // Clear current table rows
+            allIssuedBooksTable.innerHTML = '';
+
+            // If no issued books, show message
+            if (issuedBooks.length === 0) {
+                allIssuedBooksTable.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 30px;">
+                            <i class="fas fa-book" style="font-size: 2rem; color: #ccc; margin-bottom: 10px;"></i>
+                            <p>No books have been issued yet.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Create table rows for all issued books
+            issuedBooks.forEach(issue => {
+                // Find book details
+                const book = books.find(b => b.id === issue.bookId);
+                if (!book) return;
+
+                const row = document.createElement('tr');
+
+                // Format dates
+                const issueDate = new Date(issue.issueDate);
+                const dueDate = new Date(issue.dueDate);
+                const returnDate = issue.returnDate ? new Date(issue.returnDate) : null;
+                const today = new Date();
+
+                // Determine status
+                let statusClass, statusText;
+
+                if (returnDate) {
+                    statusClass = 'status-available';
+                    statusText = 'Returned';
+                } else if (dueDate < today) {
+                    statusClass = 'status-issued';
+                    statusText = 'Overdue';
+                } else {
+                    statusClass = 'status-available';
+                    statusText = 'Issued';
+                }
+
+                row.innerHTML = `
+                    <td>${issue.studentName}</td>
+                    <td>${issue.studentId}</td>
+                    <td>${book.title}</td>
+                    <td>${issueDate.toLocaleDateString()}</td>
+                    <td>${dueDate.toLocaleDateString()}</td>
+                    <td>${returnDate ? returnDate.toLocaleDateString() : 'Not returned'}</td>
+                    <td class="${statusClass}">${statusText}</td>
+                `;
+
+                allIssuedBooksTable.appendChild(row);
+            });
+        }
+
+        function findStudentBooks() {
+            const studentId = document.getElementById('studentIdReturn').value;
+            const bookSelectReturn = document.getElementById('bookSelectReturn');
+
+            // Clear previous options
+            while (bookSelectReturn.options.length > 1) {
+                bookSelectReturn.remove(1);
+            }
+
+            // Clear error
+            document.getElementById('studentIdReturnError').style.display = 'none';
+
+            if (!studentId) {
+                showError('studentIdReturnError', 'Please enter a student ID');
+                return;
+            }
+
+            // Get issued books and books data
+            const issuedBooks = JSON.parse(localStorage.getItem('issuedBooks') || '[]');
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+
+            // Find books issued to this student that are not returned
+            const studentIssues = issuedBooks.filter(issue =>
+                issue.studentId === studentId && !issue.returnDate
+            );
+
+            if (studentIssues.length === 0) {
+                // No books found for this student
+                const option = document.createElement('option');
+                option.value = "";
+                option.textContent = "No pending books found for this student ID";
+                option.disabled = true;
+                bookSelectReturn.appendChild(option);
+
+                showAlert('returnAlert', `No pending books found for student ID: ${studentId}`, 'error');
+                return;
+            }
+
+            // Populate book select with student's books
+            studentIssues.forEach(issue => {
+                const book = books.find(b => b.id === issue.bookId);
+                if (book) {
+                    const option = document.createElement('option');
+                    option.value = issue.issueId; // Use issueId to identify the specific issue
+                    option.textContent = `${book.title} (Due: ${new Date(issue.dueDate).toLocaleDateString()})`;
+                    bookSelectReturn.appendChild(option);
+                }
+            });
+
+            showAlert('returnAlert', `Found ${studentIssues.length} book(s) for student ID: ${studentId}`, 'success');
+        }
+
+        function findBookById(bookId) {
+            // Get issued books and books data
+            const issuedBooks = JSON.parse(localStorage.getItem('issuedBooks') || '[]');
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+
+            // Find if this book is issued and not returned
+            const bookIssue = issuedBooks.find(issue =>
+                issue.bookId === parseInt(bookId) && !issue.returnDate
+            );
+
+            if (bookIssue) {
+                // Set student ID
+                document.getElementById('studentIdReturn').value = bookIssue.studentId;
+
+                // Find and populate student's books
+                findStudentBooks();
+
+                // Find and select this specific book
+                setTimeout(() => {
+                    const bookSelectReturn = document.getElementById('bookSelectReturn');
+                    for (let i = 0; i < bookSelectReturn.options.length; i++) {
+                        if (bookSelectReturn.options[i].value == bookIssue.issueId) {
+                            bookSelectReturn.selectedIndex = i;
+                            break;
+                        }
+                    }
+                }, 200);
+            }
+        }
+
+        function validateReturnForm() {
+            let isValid = true;
+            const studentId = document.getElementById('studentIdReturn').value;
+            const issueId = document.getElementById('bookSelectReturn').value;
+            const returnDate = document.getElementById('returnDate').value;
+
+            // Clear previous errors
+            document.getElementById('studentIdReturnError').style.display = 'none';
+            document.getElementById('bookSelectReturnError').style.display = 'none';
+            document.getElementById('returnDateError').style.display = 'none';
+
+            // Validate student ID
+            if (!studentId) {
+                showError('studentIdReturnError', 'Student ID is required');
+                isValid = false;
+            }
+
+            // Validate book selection
+            if (!issueId) {
+                showError('bookSelectReturnError', 'Please select a book to return');
+                isValid = false;
+            }
+
+            // Validate return date
+            if (!returnDate) {
+                showError('returnDateError', 'Return date is required');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function returnBook() {
+            const studentId = document.getElementById('studentIdReturn').value;
+            const issueId = parseInt(document.getElementById('bookSelectReturn').value);
+            const returnDate = document.getElementById('returnDate').value;
+
+            // Get issued books and books data
+            const issuedBooks = JSON.parse(localStorage.getItem('issuedBooks') || '[]');
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+
+            // Find the issue record
+            const issueIndex = issuedBooks.findIndex(issue => issue.issueId === issueId);
+
+            if (issueIndex === -1) {
+                showAlert('returnAlert', 'Issue record not found.', 'error');
+                return;
+            }
+
+            // Verify student ID matches
+            if (issuedBooks[issueIndex].studentId !== studentId) {
+                showAlert('returnAlert', 'Student ID does not match the selected book.', 'error');
+                return;
+            }
+
+            // Check if book is already returned
+            if (issuedBooks[issueIndex].returnDate) {
+                showAlert('returnAlert', 'This book has already been returned.', 'error');
+                return;
+            }
+
+            // Find the book
+            const bookIndex = books.findIndex(book => book.id === issuedBooks[issueIndex].bookId);
+
+            if (bookIndex === -1) {
+                showAlert('returnAlert', 'Book not found in library records.', 'error');
+                return;
+            }
+
+            // Update return date
+            issuedBooks[issueIndex].returnDate = returnDate;
+
+            // Update book availability
+            books[bookIndex].available = true;
+
+            // Save to localStorage
+            localStorage.setItem('issuedBooks', JSON.stringify(issuedBooks));
+            localStorage.setItem('books', JSON.stringify(books));
+
+            // Show success message
+            showAlert('returnAlert', `Book "${books[bookIndex].title}" returned successfully!`, 'success');
+
+            // Reset form
+            document.getElementById('returnBookForm').reset();
+
+            // Set default return date to today
+            const today = new Date();
+            document.getElementById('returnDate').valueAsDate = today;
+
+            // Clear book select
+            const bookSelectReturn = document.getElementById('bookSelectReturn');
+            while (bookSelectReturn.options.length > 1) {
+                bookSelectReturn.remove(1);
+            }
+
+            // Reload issued books
+            loadAllIssuedBooks();
+
+            // Update homepage stats if on homepage
+            if (typeof updateStats === 'function') {
+                updateStats();
+            }
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+
+        function showAlert(elementId, message, type) {
+            const alertElement = document.getElementById(elementId);
+            alertElement.textContent = message;
+            alertElement.className = `alert alert-${type}`;
+            alertElement.style.display = 'block';
+
+            // Hide alert after 5 seconds
+            setTimeout(function () {
+                alertElement.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+
+</html>

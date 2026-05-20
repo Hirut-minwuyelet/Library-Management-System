@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management System</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <i class="fas fa-book"></i>
+        <span>Library Manager</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="login.html"><i class="fas fa-sign-in-alt"></i> Login/Register</a></li>
+        <li><a href="booklist.html"><i class="fas fa-book-open"></i> Books</a></li>
+        <li><a href="issue.html"><i class="fas fa-hand-holding"></i> Issue Book</a></li>
+        <li><a href="return.html"><i class="fas fa-undo-alt"></i> Return Book</a></li>
+        <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+      </ul>
+      <div class="menu-toggle">
+        <i class="fas fa-bars"></i>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Welcome to Library Management System</h1>
+        <p>A complete solution to manage your library books, track issues and returns, and maintain records efficiently.
+        </p>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <i class="fas fa-book"></i>
+            <h3 id="total-books">0</h3>
+            <p>Total Books</p>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-user-graduate"></i>
+            <h3 id="issued-books">0</h3>
+            <p>Books Issued</p>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-check-circle"></i>
+            <h3 id="available-books">0</h3>
+            <p>Books Available</p>
+          </div>
+        </div>
+      </div>
+      <div class="hero-image">
+        <i class="fas fa-library"></i>
+      </div>
+    </section>
+
+    <section class="features">
+      <h2>System Features</h2>
+      <div class="feature-cards">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-book-reader"></i>
+          </div>
+          <h3>Book Management</h3>
+          <p>Add, view, and delete books from the library collection with ease.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-exchange-alt"></i>
+          </div>
+          <h3>Issue & Return</h3>
+          <p>Track book issuance and returns with student details and dates.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-database"></i>
+          </div>
+          <h3>Local Storage</h3>
+          <p>All data is stored locally in your browser for privacy and accessibility.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-check-double"></i>
+          </div>
+          <h3>Form Validation</h3>
+          <p>All forms have built-in validation to ensure data integrity.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="quick-links">
+      <h2>Quick Actions</h2>
+      <div class="action-buttons">
+        <a href="booklist.html" class="action-btn">
+          <i class="fas fa-plus-circle"></i>
+          <span>Add New Book</span>
+        </a>
+        <a href="issue.html" class="action-btn">
+          <i class="fas fa-hand-holding"></i>
+          <span>Issue a Book</span>
+        </a>
+        <a href="return.html" class="action-btn">
+          <i class="fas fa-undo-alt"></i>
+          <span>Return a Book</span>
+        </a>
+        <a href="contact.html" class="action-btn">
+          <i class="fas fa-envelope"></i>
+          <span>Contact Us</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Library Management System</h3>
+        <p>A simple yet powerful tool to manage your library operations.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Pages</h3>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="booklist.html">Book List</a></li>
+          <li><a href="issue.html">Issue Book</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <p><i class="fas fa-envelope"></i> support@librarymanager.com</p>
+        <p><i class="fas fa-phone"></i> +1 (123) 456-7890</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2023 Library Management System. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Update home page statistics
+    document.addEventListener('DOMContentLoaded', function () {
+      // Initialize localStorage data if not present
+      if (!localStorage.getItem('books')) {
+        const initialBooks = [
+          { id: 1, title: "The Great Gatsby", author: "F. Scott Fitzgerald", isbn: "9780743273565", available: true },
+          { id: 2, title: "To Kill a Mockingbird", author: "Harper Lee", isbn: "9780061120084", available: true },
+          { id: 3, title: "1984", author: "George Orwell", isbn: "9780451524935", available: false },
+          { id: 4, title: "Pride and Prejudice", author: "Jane Austen", isbn: "9780141439518", available: true }
+        ];
+        localStorage.setItem('books', JSON.stringify(initialBooks));
+      }
+
+      if (!localStorage.getItem('issuedBooks')) {
+        localStorage.setItem('issuedBooks', JSON.stringify([]));
+      }
+
+      // Update statistics
+      updateStats();
+
+      // Mobile menu toggle
+      const menuToggle = document.querySelector('.menu-toggle');
+      const navLinks = document.querySelector('.nav-links');
+
+      menuToggle.addEventListener('click', function () {
+        navLinks.classList.toggle('active');
+      });
+    });
+
+    function updateStats() {
+      const books = JSON.parse(localStorage.getItem('books') || '[]');
+      const issuedBooks = JSON.parse(localStorage.getItem('issuedBooks') || '[]');
+
+      const totalBooks = books.length;
+      const issuedCount = issuedBooks.length;
+      const availableCount = books.filter(book => book.available).length;
+
+      document.getElementById('total-books').textContent = totalBooks;
+      document.getElementById('issued-books').textContent = issuedCount;
+      document.getElementById('available-books').textContent = availableCount;
+    }
+  </script>
+</body>
+
+</html>

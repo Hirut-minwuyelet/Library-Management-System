@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Issue Book - Library Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-book"></i>
+                <span>Library Manager</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="login.html"><i class="fas fa-sign-in-alt"></i> Login/Register</a></li>
+                <li><a href="booklist.html"><i class="fas fa-book-open"></i> Books</a></li>
+                <li><a href="issue.html" class="active"><i class="fas fa-hand-holding"></i> Issue Book</a></li>
+                <li><a href="return.html"><i class="fas fa-undo-alt"></i> Return Book</a></li>
+                <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+            </ul>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="form-container">
+            <h2>Issue Book to Student</h2>
+
+            <div id="issueAlert" class="alert" style="display: none;"></div>
+
+            <form id="issueBookForm">
+                <div class="form-group">
+                    <label for="studentName">Student Name</label>
+                    <input type="text" id="studentName" class="form-control" placeholder="Enter student's full name">
+                    <div class="error-message" id="studentNameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentId">Student ID</label>
+                    <input type="text" id="studentId" class="form-control" placeholder="Enter student ID">
+                    <div class="error-message" id="studentIdError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentEmail">Student Email</label>
+                    <input type="email" id="studentEmail" class="form-control" placeholder="Enter student email">
+                    <div class="error-message" id="studentEmailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="bookSelect">Select Book</label>
+                    <select id="bookSelect" class="form-control">
+                        <option value="">Select a book to issue</option>
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                    <div class="error-message" id="bookSelectError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="issueDate">Issue Date</label>
+                    <input type="date" id="issueDate" class="form-control">
+                    <div class="error-message" id="issueDateError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="dueDate">Due Date</label>
+                    <input type="date" id="dueDate" class="form-control">
+                    <div class="error-message" id="dueDateError"></div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-hand-holding"></i> Issue Book
+                    </button>
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> Reset Form
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Currently Issued Books -->
+        <div class="table-container">
+            <h2>Currently Issued Books</h2>
+            <p id="issuedCount">Total Issued: 0</p>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Student ID</th>
+                        <th>Book Title</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="issuedBooksTable">
+                    <!-- Issued books will be dynamically added here -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Library Management System</h3>
+                <p>A simple yet powerful tool to manage your library operations.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Pages</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="booklist.html">Book List</a></li>
+                    <li><a href="issue.html">Issue Book</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p><i class="fas fa-envelope"></i> support@librarymanager.com</p>
+                <p><i class="fas fa-phone"></i> +1 (123) 456-7890</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 Library Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Issue Book Functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize issued books in localStorage if not exists
+            if (!localStorage.getItem('issuedBooks')) {
+                localStorage.setItem('issuedBooks', JSON.stringify([]));
+            }
+
+            // Set default dates
+            const today = new Date();
+            const dueDate = new Date();
+            dueDate.setDate(today.getDate() + 14); // 2 weeks from today
+
+            document.getElementById('issueDate').valueAsDate = today;
+            document.getElementById('dueDate').valueAsDate = dueDate;
+
+            // Populate book select dropdown
+            populateBookSelect();
+
+            // Load issued books
+            loadIssuedBooks();
+
+            // Form submission for issuing book
+            document.getElementById('issueBookForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (validateIssueForm()) {
+                    issueBook();
+                }
+            });
+
+            // Mobile menu toggle
+            const menuToggle = document.querySelector('.menu-toggle');
+            const navLinks = document.querySelector('.nav-links');
+
+            menuToggle.addEventListener('click', function () {
+                navLinks.classList.toggle('active');
+            });
+
+            // Check if bookId is passed in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const bookId = urlParams.get('bookId');
+            if (bookId) {
+                // Select the book in dropdown
+                setTimeout(() => {
+                    document.getElementById('bookSelect').value = bookId;
+                }, 100);
+            }
+        });
+
+        function populateBookSelect() {
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const bookSelect = document.getElementById('bookSelect');
+
+            // Clear existing options except the first one
+            while (bookSelect.options.length > 1) {
+                bookSelect.remove(1);
+            }
+
+            // Add available books to select
+            books.forEach(book => {
+                if (book.available) {
+                    const option = document.createElement('option');
+                    option.value = book.id;
+                    option.textContent = `${book.title} by ${book.author} (ISBN: ${book.isbn})`;
+                    bookSelect.appendChild(option);
+                }
+            });
+
+            // If no books available, show message
+            if (books.filter(book => book.available).length === 0) {
+                const option = document.createElement('option');
+                option.value = "";
+                option.textContent = "No books available for issuing";
+                option.disabled = true;
+                bookSelect.appendChild(option);
+            }
+        }
+
+        function loadIssuedBooks() {
+            const issuedBooks = JSON.parse(localStorage.getItem('issuedBooks') || '[]');
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const issuedBooksTable = document.getElementById('issuedBooksTable');
+            const issuedCountElement = document.getElementById('issuedCount');
+
+            // Filter to only show books not returned
+            const activeIssues = issuedBooks.filter(issue => !issue.returnDate);
+
+            // Update issued count
+            issuedCountElement.textContent = `Total Issued: ${activeIssues.length}`;
+
+            // Clear current table rows
+            issuedBooksTable.innerHTML = '';
+
+            // If no issued books, show message
+            if (activeIssues.length === 0) {
+                issuedBooksTable.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 30px;">
+                            <i class="fas fa-book" style="font-size: 2rem; color: #ccc; margin-bottom: 10px;"></i>
+                            <p>No books are currently issued.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Create table rows for issued books
+            activeIssues.forEach(issue => {
+                // Find book details
+                const book = books.find(b => b.id === issue.bookId);
+                if (!book) return;
+
+                const row = document.createElement('tr');
+
+                // Format dates
+                const issueDate = new Date(issue.issueDate);
+                const dueDate = new Date(issue.dueDate);
+                const today = new Date();
+
+                // Check if overdue
+                const isOverdue = dueDate < today;
+                const statusClass = isOverdue ? 'status-issued' : 'status-available';
+                const statusText = isOverdue ? 'Overdue' : 'Issued';
+
+                row.innerHTML = `
+                    <td>${issue.studentName}</td>
+                    <td>${issue.studentId}</td>
+                    <td>${book.title}</td>
+                    <td>${issueDate.toLocaleDateString()}</td>
+                    <td>${dueDate.toLocaleDateString()}</td>
+                    <td class="${statusClass}">${statusText}</td>
+                `;
+
+                issuedBooksTable.appendChild(row);
+            });
+        }
+
+        function validateIssueForm() {
+            let isValid = true;
+            const studentName = document.getElementById('studentName').value;
+            const studentId = document.getElementById('studentId').value;
+            const studentEmail = document.getElementById('studentEmail').value;
+            const bookId = document.getElementById('bookSelect').value;
+            const issueDate = document.getElementById('issueDate').value;
+            const dueDate = document.getElementById('dueDate').value;
+
+            // Clear previous errors
+            document.getElementById('studentNameError').style.display = 'none';
+            document.getElementById('studentIdError').style.display = 'none';
+            document.getElementById('studentEmailError').style.display = 'none';
+            document.getElementById('bookSelectError').style.display = 'none';
+            document.getElementById('issueDateError').style.display = 'none';
+            document.getElementById('dueDateError').style.display = 'none';
+
+            // Validate student name
+            if (!studentName) {
+                showError('studentNameError', 'Student name is required');
+                isValid = false;
+            }
+
+            // Validate student ID
+            if (!studentId) {
+                showError('studentIdError', 'Student ID is required');
+                isValid = false;
+            }
+
+            // Validate student email
+            if (!studentEmail) {
+                showError('studentEmailError', 'Student email is required');
+                isValid = false;
+            } else if (!isValidEmail(studentEmail)) {
+                showError('studentEmailError', 'Please enter a valid email address');
+                isValid = false;
+            }
+
+            // Validate book selection
+            if (!bookId) {
+                showError('bookSelectError', 'Please select a book to issue');
+                isValid = false;
+            }
+
+            // Validate issue date
+            if (!issueDate) {
+                showError('issueDateError', 'Issue date is required');
+                isValid = false;
+            }
+
+            // Validate due date
+            if (!dueDate) {
+                showError('dueDateError', 'Due date is required');
+                isValid = false;
+            } else if (new Date(dueDate) <= new Date(issueDate)) {
+                showError('dueDateError', 'Due date must be after issue date');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function issueBook() {
+            const studentName = document.getElementById('studentName').value;
+            const studentId = document.getElementById('studentId').value;
+            const studentEmail = document.getElementById('studentEmail').value;
+            const bookId = parseInt(document.getElementById('bookSelect').value);
+            const issueDate = document.getElementById('issueDate').value;
+            const dueDate = document.getElementById('dueDate').value;
+
+            // Get books and issued books from localStorage
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const issuedBooks = JSON.parse(localStorage.getItem('issuedBooks') || '[]');
+
+            // Find the selected book
+            const bookIndex = books.findIndex(book => book.id === bookId);
+
+            if (bookIndex === -1) {
+                showAlert('issueAlert', 'Selected book not found.', 'error');
+                return;
+            }
+
+            // Check if book is available
+            if (!books[bookIndex].available) {
+                showAlert('issueAlert', 'This book is already issued to someone else.', 'error');
+                return;
+            }
+
+            // Create new issue record
+            const newIssue = {
+                issueId: issuedBooks.length > 0 ? Math.max(...issuedBooks.map(issue => issue.issueId)) + 1 : 1,
+                bookId: bookId,
+                studentName: studentName,
+                studentId: studentId,
+                studentEmail: studentEmail,
+                issueDate: issueDate,
+                dueDate: dueDate,
+                returnDate: null
+            };
+
+            // Update book availability
+            books[bookIndex].available = false;
+
+            // Add to issued books array
+            issuedBooks.push(newIssue);
+
+            // Save to localStorage
+            localStorage.setItem('books', JSON.stringify(books));
+            localStorage.setItem('issuedBooks', JSON.stringify(issuedBooks));
+
+            // Show success message
+            showAlert('issueAlert', `Book "${books[bookIndex].title}" issued to ${studentName} successfully!`, 'success');
+
+            // Reset form
+            document.getElementById('issueBookForm').reset();
+
+            // Set default dates again
+            const today = new Date();
+            const newDueDate = new Date();
+            newDueDate.setDate(today.getDate() + 14);
+
+            document.getElementById('issueDate').valueAsDate = today;
+            document.getElementById('dueDate').valueAsDate = newDueDate;
+
+            // Reload book select and issued books
+            populateBookSelect();
+            loadIssuedBooks();
+
+            // Update homepage stats if on homepage
+            if (typeof updateStats === 'function') {
+                updateStats();
+            }
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+
+        function showAlert(elementId, message, type) {
+            const alertElement = document.getElementById(elementId);
+            alertElement.textContent = message;
+            alertElement.className = `alert alert-${type}`;
+            alertElement.style.display = 'block';
+
+            // Hide alert after 5 seconds
+            setTimeout(function () {
+                alertElement.style.display = 'none';
+            }, 5000);
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+    </script>
+</body>
+
+</html>
